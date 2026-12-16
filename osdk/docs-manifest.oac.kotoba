@@ -1,0 +1,72 @@
+; Markdown Documentation OaC Manifest for com-junkawasaki/svgraph
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology com.junkawasaki.svgraphontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "com-junkawasaki/svgraph")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 10)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path ".github/pull_request_template.md")
+    (:md/role :doc)
+    (:md/bytes 1183)
+    (:md/sha256 "879d33fdbacdd1f822ac0849590077a7a9a87977931037693e6f3725e38cdf4f"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "CHANGELOG.md")
+    (:md/role :doc)
+    (:md/bytes 40354)
+    (:md/sha256 "2b98d392e82c14b81b817f361cfed2e6091e62b30792f29e2ebe0b21c9b1a267"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "CODE_OF_CONDUCT.md")
+    (:md/role :doc)
+    (:md/bytes 1116)
+    (:md/sha256 "d6884af196fd1974c694ed2c37fc96ca43408c844cd252f8cde341b019a7d0d3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "CONTRIBUTING.md")
+    (:md/role :doc)
+    (:md/bytes 1673)
+    (:md/sha256 "5fbc1a98a5025c03824392dd5a0685e8d571e6e02fe6fe9152280e19f2cef11a"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "MIGRATION.md")
+    (:md/role :doc)
+    (:md/bytes 4278)
+    (:md/sha256 "060f53c2f76aba4066c53dc6e7c55f22fffcd7c635b50c2e8747e0dd33e70f39"))
+
+  (instance :gov/DocumentationArtifact :md/doc-6
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 22678)
+    (:md/sha256 "36e5b0b8758e928f11e3591c2b66e47e743d7a9c3a7ece29aaa487dee2ed2193"))
+
+  (instance :gov/DocumentationArtifact :md/doc-7
+    (:md/path "RELEASE.md")
+    (:md/role :doc)
+    (:md/bytes 14280)
+    (:md/sha256 "62b343272f3589cf7c3bfc39704d0b1af449aa6462c2fc3dcce1c395ca53b4d4"))
+
+  (instance :gov/DocumentationArtifact :md/doc-8
+    (:md/path "SECURITY.md")
+    (:md/role :doc)
+    (:md/bytes 974)
+    (:md/sha256 "112cfc4b8c3585dffac27a182680c4ffef6162279cf59d558941cf44cc54fdfa"))
+
+  (instance :gov/DocumentationArtifact :md/doc-9
+    (:md/path "docs/adr/0001-svgraph.md")
+    (:md/role :adr)
+    (:md/bytes 8155)
+    (:md/sha256 "763a26d979d8972169f99e364be538bfc69e507bdf90746cc08efadeda86b1e3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-10
+    (:md/path "docs/svgraph-web-editor.md")
+    (:md/role :doc)
+    (:md/bytes 13671)
+    (:md/sha256 "b53f53f9b38090be3ba3bfa6321e431a0f0e10d5b71444a3a062f933d35f8751"))
+
+)

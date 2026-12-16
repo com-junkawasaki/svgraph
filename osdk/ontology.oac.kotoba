@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for com-junkawasaki/svgraph
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology com.junkawasaki.svgraphontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "com-junkawasaki/svgraph")
+  (:iri-base "https://itonami.cloud/ns/svgraph-ontology#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :svgraph-ontology/DmlScene
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :svgraph-ontology/sceneId)
+    (:required [:svgraph-ontology/sceneId :svgraph-ontology/fileName :svgraph-ontology/slideCount :svgraph-ontology/hasTables :svgraph-ontology/lastModified :svgraph-ontology/artifactId])
+    (:invariant "A DmlScene must have at least one SvgShape before conversion can proceed.")
+    (:meaning "governance"))
+
+  (class :svgraph-ontology/SvgShape
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :svgraph-ontology/shapeId)
+    (:required [:svgraph-ontology/shapeId :svgraph-ontology/shapeType :svgraph-ontology/fillColor :svgraph-ontology/strokeWidth :svgraph-ontology/isFreeform :svgraph-ontology/renderedAt :svgraph-ontology/sceneId])
+    (:invariant "A ConverterPipeline transitions from started to completed; it cannot be re-run without creating a new pipeline.")
+    (:meaning "lifecycle"))
+
+  (class :svgraph-ontology/PresentationArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :svgraph-ontology/artifactId)
+    (:required [:svgraph-ontology/artifactId :svgraph-ontology/outputFormat :svgraph-ontology/slideCount :svgraph-ontology/coveragePercent :svgraph-ontology/generatedAt :svgraph-ontology/pipelineId])
+    (:invariant "A StyleReference marked isValid=false must not be referenced by any active DmlScene.")
+    (:meaning "integrity"))
+
+  (class :svgraph-ontology/ConverterPipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :svgraph-ontology/pipelineId)
+    (:required [:svgraph-ontology/pipelineId :svgraph-ontology/sourceFormat :svgraph-ontology/targetFormat :svgraph-ontology/isMigrated :svgraph-ontology/runStartedAt])
+    (:invariant "Every PresentationArtifact must trace back to at least one source DmlScene through the artifactDerivedFromScene link.")
+    (:meaning "provenance"))
+
+  (class :svgraph-ontology/StyleReference
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :svgraph-ontology/styleId)
+    (:required [:svgraph-ontology/styleId :svgraph-ontology/styleCategory :svgraph-ontology/referenceCount :svgraph-ontology/isValid :svgraph-ontology/definedAt :svgraph-ontology/sceneId])
+    (:invariant "A CoverageReport with coverageRatio below 0.85 must flag the associated PresentationArtifact for review.")
+    (:meaning "quality-gate"))
+
+  (class :svgraph-ontology/CoverageReport
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :svgraph-ontology/reportId)
+    (:required [:svgraph-ontology/reportId :svgraph-ontology/totalElements :svgraph-ontology/supportedElements :svgraph-ontology/coverageRatio :svgraph-ontology/hasInvalidModifiers :svgraph-ontology/generatedAt :svgraph-ontology/pipelineId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An analysis report measuring feature coverage and unsupported elements in a conversion."))
+
+  (relation :svgraph-ontology/sceneContainsShape
+    (:from :svgraph-ontology/DmlScene)
+    (:to :svgraph-ontology/SvgShape)
+    (:foreign-key :svgraph-ontology/sceneId))
+
+  (relation :svgraph-ontology/pipelineProducesArtifact
+    (:from :svgraph-ontology/ConverterPipeline)
+    (:to :svgraph-ontology/PresentationArtifact)
+    (:foreign-key :svgraph-ontology/pipelineId))
+
+  (relation :svgraph-ontology/sceneUsesStyle
+    (:from :svgraph-ontology/DmlScene)
+    (:to :svgraph-ontology/StyleReference)
+    (:foreign-key :svgraph-ontology/sceneId))
+
+  (relation :svgraph-ontology/pipelineGeneratesReport
+    (:from :svgraph-ontology/ConverterPipeline)
+    (:to :svgraph-ontology/CoverageReport)
+    (:foreign-key :svgraph-ontology/pipelineId))
+
+  (relation :svgraph-ontology/artifactDerivedFromScene
+    (:from :svgraph-ontology/PresentationArtifact)
+    (:to :svgraph-ontology/DmlScene)
+    (:foreign-key :svgraph-ontology/artifactId))
+
+  (cross-relation :svgraph-ontology/svgraphOntologyToRepositoryAnchor
+    (:from :svgraph-ontology/DmlScene)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :svgraph-ontology/repositoryAnchorId))
+
+  (cross-relation :svgraph-ontology/svgraphOntologyToCanonicalParent
+    (:from :svgraph-ontology/DmlScene)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :svgraph-ontology/canonicalTargetId))
+
+  (action :svgraph-ontology/convert-dml-to-pptx
+    (:target :svgraph-ontology/ConverterPipeline)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a conversion pipeline run from a DML scene to PPTX output."))
+
+  (action :svgraph-ontology/validate-style-reference
+    (:target :svgraph-ontology/StyleReference)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Runs validation checks on a style reference definition for correctness."))
+
+  (action :svgraph-ontology/generate-coverage-report
+    (:target :svgraph-ontology/CoverageReport)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produces a coverage analysis report for a completed conversion pipeline."))
+
+  (action :svgraph-ontology/migrate-legacy-artifact
+    (:target :svgraph-ontology/PresentationArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Applies migration rules to upgrade a legacy-format presentation artifact."))
+
+  (action :svgraph-ontology/register-svg-shape
+    (:target :svgraph-ontology/SvgShape)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new SVG shape element into the ontology graph."))
+
+)
